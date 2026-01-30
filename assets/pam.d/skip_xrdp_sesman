@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+name=$(ps -p $PPID -o comm=)
+status=$(test $name == xrdp-sesman)
+exit $status

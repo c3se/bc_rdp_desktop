@@ -1,0 +1,13 @@
+#%PAM-1.0
+# Generic Fedora config
+auth       substack     password-auth
+auth       include      postlogin
+account    include      password-auth
+password   include      password-auth
+session    include      password-auth
+session    required     pam_loginuid.so
+session    optional     pam_lastlog.so silent
+session    required     pam_env.so user_readenv=1
+session    required     pam_namespace.so
+account    sufficient   pam_exec.so  /usr/local/sbin/skip_xrdp_sesman
+account    required     pam_slurm_adopt.so service=xrdp-sesman

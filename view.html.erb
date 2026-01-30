@@ -3,8 +3,8 @@
   form_id_1 = Digest::SHA1.hexdigest("--" + host.to_s + "--" + port.to_s + "--" + "1")
   form_id_2 = Digest::SHA1.hexdigest("--" + host.to_s + "--" + port.to_s + "--" + "2")
 -%>
-<div style="display: flex; flex-direction: column; gap: 12pt;">
-<form id="<%= form_id_1 %>" method="get" target="_blank" onSubmit="getConnectionFile('<%= host %>', '<%= port %>'); return false;" >
+<div style="display: flex; flex-direction: column; gap: 12pt; max-width: 100%">
+<form id="<%= form_id_1 %>" method="get" target="_blank" onSubmit="getRDPConnectionFile('<%= host %>', '<%= port %>'); return false;" >
   <button class="btn btn-primary" type="submit">
     <i class="fa fa-eye"></i> Connect via desktop client
   </button>
@@ -19,18 +19,26 @@
   <input type="hidden" name="host" value='<%= host %>'/>
   <input type="hidden" name="port" value='<%= port %>' />
   <input type="hidden" name="guacdport" value='<%= guacdport %>' />
-  <button class="btn btn-primary" type="button" onclick="getConnectionParams('<%= form_id_2 %>'); return true;">
-    <i class="fa fa-eye"></i> Connect via web client
+  <input type="hidden" name="serverlayout" value='sv-se-qwerty' />
+  <input type="hidden" name="colordepth" value=32 />
+  <div>
+  <button class="btn btn-primary" type="button" onclick="getRDPConnectionParams('<%= form_id_2 %>', 'false'); return true;">
+    <i class="fa fa-eye"></i> Connect via web client (Standard)
   </button>
+  <button class="btn btn-primary" type="button" onclick="getRDPConnectionParams('<%= form_id_2 %>', 'true'); return true;">
+    <i class="fa fa-eye"></i> Connect via web client (Lossless)
+  </button>
+  </div>
 </form>
 </div>
 
 <script>
-async function getConnectionParams(form_id) {
+async function getRDPConnectionParams(form_id, lossless) {
   let form = document.getElementById(form_id);
   // Get size of user window
   form.elements["width"].value = Math.round(window.innerWidth);
   form.elements["height"].value = Math.round(window.innerHeight);
+  form.elements["forcelossless"] = lossless
   // Get minitoken and use as password
   form.elements["password"].value = await fetch('/minitoken/exchange', {method: 'GET'}).then(r => r.text());
   // Submit form to open tab with remote desktop
@@ -52,7 +60,7 @@ function saveObjectToFile (rawObject, filenameWithExtension) {
     window.URL.revokeObjectURL(url);
   }, 0)
 }
-async function getConnectionFile(host, port) {
+async function getRDPConnectionFile(host, port) {
   // Get minitoken + gateway file, append token as password.  
   let [token, connectfile] = await Promise.all([fetch('/minitoken/exchange', {method: 'GET'}).then(r => r.text()),
                                                 fetch('/rdpgw/connect?host=' + host + ':' + port, {method: 'GET'}).then(r => r.text())]);

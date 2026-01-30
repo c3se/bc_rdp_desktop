@@ -1,0 +1,5 @@
+#%PAM-1.0
+# Generic Fedora config
+auth       substack     password-auth
+auth       include      postlogin
+account    include      password-auth
