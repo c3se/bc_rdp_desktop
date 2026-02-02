@@ -1,4 +1,6 @@
-# Batch Connect - Desktop
+This is a basic app for enabling RDP-based remote desktop solutions. It supports both x11 and Wayland.
 
-This app is distributed as a part of Open OnDemand. Read https://osc.github.io/ood-documentation/latest/enable-desktops.html
-for instructions on how to configure it.
+The `assets` folder contain various useful or necessary files for setting up the node appropriately.
+
+
+Users may need to be added to the `video` group for certain features to work correctly.

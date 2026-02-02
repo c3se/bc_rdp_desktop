@@ -4,6 +4,12 @@ echo XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR > $HOME/.pam_environment
 export RDP_CONFIG_DIR=$(mktemp -d -p $XDG_RUNTIME_DIR)
 openssl req -x509 -newkey rsa:4096 -keyout $RDP_CONFIG_DIR/xrdp.key -out $RDP_CONFIG_DIR/xrdp.crt -sha256 -days 3650 -nodes -subj "/C=XX/ST=StateName/L=CityName/O=CompanyName/OU=CompanySectionNameonNameOrHostname"
 
+if [[ $XDG_SESSION_TYPE == "wayland" ]]; then
+xrdp_session_type=labwc-vnc
+else
+xrdp_session_type=Xorg
+fi
+
 TMPINI=$(mktemp)
 INSTANCENAME=$(head -c 4 /dev/urandom | xxd -p)
 echo "$INITEMPLATE" \
@@ -11,6 +17,7 @@ echo "$INITEMPLATE" \
   | sed "s%key_file=.*%key_file=$RDP_CONFIG_DIR/xrdp.key%g" \
   | sed "s%#LogFile=.*%LogFile=/dev/stdout%g" \
   | sed "s%instance_name=INSTANCENAME%instance_name=$INSTANCENAME%g" \
+  | sed "s%autorun=AUTORUN%autorun=$xrdp_session_type%g" \
   > $TMPINI
 
 # Get xrdp port
@@ -37,11 +44,20 @@ if [[ ! -z "${VGL_DISPLAY}" ]]; then
 fi
 ORIGPATH=$PATH
 ORIGXDG_DATA_DIRS=$XDG_DATA_DIRS
+
+if [[ $XDG_SESSION_TYPE == "wayland" ]]; then 
 modulestring="module use \"$MODULEPATH:/apps/Test/fmodules/all\""
 loadstring="module load Xfce sway"
 
 module use "$MODULEPATH:/apps/Test/fmodules/all"
 module load Xfce sway
+else
+modulestring="module use \"$MODULEPATH:/apps/Test/fmodules/all\""
+loadstring="module load Xfce"
+
+module use "$MODULEPATH:/apps/Test/fmodules/all"
+module load Xfce
+fi
 
 has_gpu=$(nvidia-smi &> /dev/null && echo 1 || echo 0)
 if [ "$has_gpu" -eq 1 ]; then
@@ -53,7 +69,7 @@ if [ "$has_gpu" -eq 1 ]; then
    ENV_VARS="${ENV_VARS} GBM_BACKEND=nvidia-drm"
 fi
 
-ENV_VARS="${ENV_VARS} XDG_SESSION_TYPE=wayland"
+ENV_VARS="${ENV_VARS} XDG_SESSION_TYPE=$XDG_SESSION_TYPE"
 ENV_VARS="${ENV_VARS} XDG_DATA_DIRS=$XDG_DATA_DIRS"
 ENV_VARS="${ENV_VARS} LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
 ENV_VARS="${ENV_VARS} PATH=$PATH"
@@ -70,7 +86,7 @@ sleepstr="while [ \$(ps -p \$(pgrep -U \$(id -u) xfdesktop | tail -n1) && echo 0
 swaystr="${ENV_VARS} swaybg -i $EBROOTXFCE/share/backgrounds/xfce/xfce-leaves.svg -m fill"
 dbusstr="${ENV_VARS} "'eval $('"${ENV_VARS} "'dbus-launch --sh-syntax)'
 
-
+if [[ $XDG_SESSION_TYPE == "wayland" ]]; then 
 cat > $HOME/.xsession << EOF
 #$modulestring
 #$loadstring
@@ -79,11 +95,22 @@ $xfcestr &
 $sleepstr
 $runstr && $swaystr
 EOF
+else
+cat > $HOME/.xsession << EOF
+$dbusstr
+$runstr && $xfcestr
+EOF
+fi
 
 #cat $HOME/.xsession
 chmod 744 $HOME/.xsession
 # Run xrdp-sesrun to force initiation of our session to ensure right cgroup.
+
+if [[ $XDG_SESSION_TYPE == "wayland" ]]; then 
 DISPLAY=$(xrdp-sesrun -N $INSTANCENAME -t labwc-vnc | grep -oP 'display=\K.*(?= \w)')
+else
+DISPLAY=$(xrdp-sesrun -N $INSTANCENAME -t Xorg | grep -oP 'display=\K.*(?= \w)')
+fi
 guacd -l $guacdport -b $(hostname -i) -C $HOME/.config/xrdp/xrdp.crt -K $HOME/.config/xrdp/xrdp.key -Linfo -f &
 # Start xrdp server listening to port in nodaemon mode
 xrdp -p $port -c $TMPINI -n&
@@ -102,5 +129,10 @@ echo "Display is $DISPLAY"
 # pidwait for display server.
 sleep 300
 
+
+if [[ $XDG_SESSION_TYPE == "wayland" ]]; then 
 PID=$(pgrep -f "wayvnc -f60 -u /run/xrdp/$(id -u)/xrdp_display_$DISPLAY")
+else
+PID=$(pgrep -f "/usr/libexec/Xorg $DISPLAY")
+fi
 tail --pid "$PID" -f /dev/null & wait $!

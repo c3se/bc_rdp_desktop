@@ -3,3 +3,4 @@
 export port=$(find_port)
 export guacdport=$(find_port)
 export username=$(getent passwd $(id -u) | cut -d: -f1)
+export XDG_SESSION_TYPE=<%= context.sessiontype.to_s %>

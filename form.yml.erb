@@ -5,9 +5,16 @@ form:
   - cluster
   - auto_accounts
   - bc_num_hours
+  - sessiontype
   - resource
   - bc_email_on_started
 attributes:
+  sessiontype:
+    widget: "select"
+    label: "Session type"
+    options:
+      - ["Wayland (GPU rendering, no copy/paste into desktop)", "wayland"]
+      - ["X11 (Classic, software rendering)", "x11"]
   resource:
     widget: "select"
     label: "Resource"
