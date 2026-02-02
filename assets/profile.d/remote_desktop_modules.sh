@@ -1,4 +1,4 @@
-if [[ $XDG_SESSION_TYPE == 'wayland' ]]; then
+if [[ $XDG_SESSION_TYPE == 'wayland' || $XDG_SESSION_TYPE == 'x11' ]]; then
     module purge
     unset LD_LIBRARY_PATH
     unset EB_GDK_PIXBUF_EXTRA_MODULE_FILES

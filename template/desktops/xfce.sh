@@ -111,7 +111,7 @@ DISPLAY=$(xrdp-sesrun -N $INSTANCENAME -t labwc-vnc | grep -oP 'display=\K.*(?= 
 else
 DISPLAY=$(xrdp-sesrun -N $INSTANCENAME -t Xorg | grep -oP 'display=\K.*(?= \w)')
 fi
-guacd -l $guacdport -b $(hostname -i) -C $HOME/.config/xrdp/xrdp.crt -K $HOME/.config/xrdp/xrdp.key -Linfo -f &
+guacd -l $guacdport -b $(hostname -i) -C $RDP_CONFIG_DIR/xrdp.crt -K $RDP_CONFIG_DIR/xrdp.key -Linfo -f &
 # Start xrdp server listening to port in nodaemon mode
 xrdp -p $port -c $TMPINI -n&
 
