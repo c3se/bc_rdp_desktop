@@ -94,10 +94,12 @@ cat > $HOME/.xsession << EOF
 #$loadstring
 $dbusstr
 $xfcestr &
+export XFCE_PID=\$!
 $sleepstr1
 $sleepstr2
 $sleepstr3
-$runstr && $swaystr
+$runstr && $swaystr &
+wait $XFCE_PID
 EOF
 else
 cat > $HOME/.xsession << EOF
