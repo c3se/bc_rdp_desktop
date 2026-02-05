@@ -82,7 +82,9 @@ ENV_VARS="${ENV_VARS} ORIGXDG_DATA_DIRS=$ORIGXDG_DATA_DIRS"
 
 runstr="echo 'eval \$(dbus-launch --sh-syntax) && xfce4-session' > $HOME/.xsession"
 xfcestr="${ENV_VARS} xfce4-session"
-sleepstr="while [ \$(ps -p \$(pgrep -U \$(id -u) xfdesktop | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
+sleepstr1="while [ \$(ps -p \$(pgrep -U \$(id -u) xfce4-session | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
+sleepstr2="while [ \$(ps -p \$(pgrep -U \$(id -u) xfdesktop | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
+sleepstr3="while [ \$(ps -p \$(pgrep -U \$(id -u) xfce4-panel | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
 swaystr="${ENV_VARS} swaybg -i $EBROOTXFCE/share/backgrounds/xfce/xfce-leaves.svg -m fill"
 dbusstr="${ENV_VARS} "'eval $('"${ENV_VARS} "'dbus-launch --sh-syntax)'
 
@@ -92,7 +94,9 @@ cat > $HOME/.xsession << EOF
 #$loadstring
 $dbusstr
 $xfcestr &
-$sleepstr
+$sleepstr1
+$sleepstr2
+$sleepstr3
 $runstr && $swaystr
 EOF
 else
@@ -127,12 +131,12 @@ echo "Display is $DISPLAY"
 # COUNT=$(( $COUNT < 1 ? 1 : $COUNT ))
 # CPURANGE=$(test $COUNT -gt 1 && echo $LOWER-$(( $LOWER + $COUNT - 1)) || echo $LOWER )
 # pidwait for display server.
-sleep 300
 
 
 if [[ $XDG_SESSION_TYPE == "wayland" ]]; then 
-PID=$(pgrep -f "wayvnc -f60 -u /run/xrdp/$(id -u)/xrdp_display_$DISPLAY")
+PID=$(pgrep -f "wayvnc .* /run/xrdp/$(id -u)/xrdp_display_$DISPLAY")
 else
 PID=$(pgrep -f "/usr/libexec/Xorg $DISPLAY")
 fi
+echo "wayvnc PID is $PID"
 tail --pid "$PID" -f /dev/null & wait $!
