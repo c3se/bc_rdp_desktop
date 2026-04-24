@@ -122,18 +122,6 @@ guacd -l $guacdport -b $(hostname -i) -C $RDP_CONFIG_DIR/xrdp.crt -K $RDP_CONFIG
 xrdp -p $port -c $TMPINI -n&
 
 echo "Display is $DISPLAY"
-# start guacd
-# CPURANGE=$(taskset -cp $PPID | cut -d':' -f2 | tr -d ' ' | tr '-' ' ')
-# LOWER=$(echo $CPURANGE | cut -d' ' -f1) 
-# UPPER=$(echo $CPURANGE | cut -d' ' -f2) 
-# NUM=$(( 1 + UPPER - LOWER ))
-# # number of threads visible to guacd is num_cpus / 2 but no more than 4 and at least 1
-# COUNT=$(test $NUM -gt 1 && echo $(( $NUM / 2)) || echo 1)
-# COUNT=$(( $COUNT > 8 ? 8 : $COUNT ))
-# COUNT=$(( $COUNT < 1 ? 1 : $COUNT ))
-# CPURANGE=$(test $COUNT -gt 1 && echo $LOWER-$(( $LOWER + $COUNT - 1)) || echo $LOWER )
-# pidwait for display server.
-
 
 if [[ $XDG_SESSION_TYPE == "wayland" ]]; then 
 PID=$(pgrep -f "wayvnc .* /run/xrdp/$(id -u)/xrdp_display_$DISPLAY")
