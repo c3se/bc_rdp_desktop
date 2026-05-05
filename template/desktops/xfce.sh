@@ -82,9 +82,9 @@ ENV_VARS="${ENV_VARS} ORIGXDG_DATA_DIRS=$ORIGXDG_DATA_DIRS"
 
 runstr="echo 'eval \$(dbus-launch --sh-syntax) && xfce4-session' > $HOME/.xsession"
 xfcestr="${ENV_VARS} xfce4-session"
-sleepstr1="while [ \$(ps -p \$(pgrep -U \$(id -u) xfce4-session | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
-sleepstr2="while [ \$(ps -p \$(pgrep -U \$(id -u) xfdesktop | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
-sleepstr3="while [ \$(ps -p \$(pgrep -U \$(id -u) xfce4-panel | tail -n1) && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
+sleepstr1="while [ \$(ps -p \$(pgrep -U \$(id -u) xfce4-session | tail -n1) 1>/dev/null && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
+sleepstr2="while [ \$(ps -p \$(pgrep -U \$(id -u) xfdesktop | tail -n1) 1>/dev/null && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
+sleepstr3="while [ \$(ps -p \$(pgrep -U \$(id -u) xfce4-panel | tail -n1) 1>/dev/null && echo 0 || echo 1) ]; do sleep 0.1; done; sleep 0.5"
 swaystr="${ENV_VARS} swaybg -i $EBROOTXFCE/share/backgrounds/xfce/xfce-leaves.svg -m fill"
 dbusstr="${ENV_VARS} "'eval $('"${ENV_VARS} "'dbus-launch --sh-syntax)'
 
